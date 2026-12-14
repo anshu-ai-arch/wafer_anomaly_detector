@@ -23,7 +23,7 @@ All figures below are on the fixed 1,614-map WM-811K test split and are document
 
 Geometry + ridge is the current best model candidate. The older geometry policy remains the operational default until ridge-specific thresholds are calibrated on fresh, unseen lots. The pairwise Loc checker is opt-in review routing; it does not overwrite model labels.
 
-The latest local suite passes 50/50 tests. Raw datasets, model weights, and generated Kaggle outputs are intentionally not stored in this repository.
+The latest local suite passes 51/51 tests. Raw datasets, model weights, and generated Kaggle outputs are intentionally not stored in this repository.
 
 ## Architecture
 
@@ -67,6 +67,26 @@ pip install pytest
 ```
 
 Model inference additionally needs a compatible PyTorch and Transformers installation. The default VLM is `Qwen/Qwen3.5-4B`; weights are downloaded at runtime and are not committed here.
+
+## Command guide
+
+Run these commands from the repository root after activating the virtual environment:
+
+| Goal | Command |
+|---|---|
+| Install the package | `pip install -e .` |
+| Run all local checks | `pytest -q` |
+| Inspect CLI options | `python -m specagent.pipeline --help` |
+| Label ordinary images | `python -m specagent.pipeline --images IMAGES --pack PACK --examples EXAMPLES --out labels.jsonl` |
+| Label SEM images safely | Add `--input-kind sem` to the image command; missing approved evidence goes to review |
+| Run a frozen wafer candidate | Add `--measurement-inputs EVIDENCE.json --wafer-scores SCORES.json --wafer-thresholds THRESHOLDS.json` |
+| Check numeric rules | `python -m specagent.rule_check --card CARD.json --wafer-map MAP.json` |
+| Export a review page | `python -m specagent.review_report batches.sqlite demo review.html` |
+| Propose a correction | `python -m specagent.review_cli batches.sqlite demo IMAGE propose --pack PACK --label LABEL --reviewer NAME --reason REASON` |
+| Approve a correction | `python -m specagent.review_cli batches.sqlite demo IMAGE approve VERSION --approver NAME --reason REASON` |
+| Run the CPU ridge evaluation | `python tools/kaggle_run.py experiments/wafer_ridge_strict_eval.py --name wafer-ridge-strict --datasets qingyi/wm811k-wafer-map --out results/wafer_ridge_strict --no-gpu` |
+
+The image and wafer commands both end in the same `Orchestrator` case-file path. The wafer command uses a frozen score manifest; it does not train a model. The Kaggle command is for evaluation and requires Kaggle authentication.
 
 ## Run an image batch
 

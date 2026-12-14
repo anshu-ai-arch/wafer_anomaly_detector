@@ -1,5 +1,8 @@
 """Evaluate geometry+ridge WM-811K scores with the frozen strict policy."""
 import json
+import joblib
+import hashlib
+import sklearn
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -37,6 +40,12 @@ def main():
         if name=='test':
             Path('wafer_ridge_strict_cases.jsonl').write_text('\n'.join(json.dumps({'cohort':'test',**c}) for c in cases)+'\n')
     report={'policy':POLICY,'feature':'geometry_plus_ridge','arms':results}
+    joblib.dump(model, 'ridge_model.joblib', compress=3)
+    manifest={'schema_version':1,'feature':'geometry_plus_ridge','local_clusters':True,
+              'thresholds':POLICY,'minimum_margins':{},'sklearn_version':sklearn.__version__,
+              'sha256':hashlib.sha256(Path('ridge_model.joblib').read_bytes()).hexdigest(),
+              'test_accuracy':results['test']['candidate_accuracy']}
+    Path('ridge_manifest.json').write_text(json.dumps(manifest,indent=2))
     Path('wafer_ridge_strict_eval.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps(report),flush=True)
 if __name__=='__main__': main()

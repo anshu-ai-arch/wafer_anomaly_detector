@@ -7,3 +7,6 @@ dependencies = ["numpy", "scipy", "pandas", "scikit-learn", "pillow", "torch", "
 
 [tool.setuptools.packages.find]
 include = ["specagent*"]
+
+[tool.setuptools.package-data]
+specagent = ["demo.html"]

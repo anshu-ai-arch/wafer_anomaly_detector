@@ -2,8 +2,10 @@
 __pycache__/
 *.pyc
 .venv/
+.venv-demo/
 .DS_Store
-data/
+/data/
+artifacts/
 *.npz
 results/
 .pytest_cache/

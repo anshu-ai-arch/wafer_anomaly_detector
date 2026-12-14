@@ -70,6 +70,33 @@ Model inference additionally needs a compatible PyTorch and Transformers install
 
 ## Command guide
 
+### Local live inspection demo
+
+After freezing the evaluated checkpoint on Kaggle CPU and downloading its
+`ridge_model.joblib` and `ridge_manifest.json` into `artifacts/ridge/`, run:
+
+```bash
+python -m venv --system-site-packages .venv-demo
+.venv-demo/bin/python -m pip install scikit-learn==1.6.1
+.venv-demo/bin/python -m specagent.live_demo --artifacts artifacts/ridge --port 8766
+```
+
+Open http://127.0.0.1:8766. Upload a JSON bin map (`0` outside,
+`1` passing, `2` failing), or use the explicitly marked synthetic example.
+The server extracts geometry and ridge/strip features and performs actual
+CPU model inference. It displays the ridge response, model scores, frozen
+review decision and a separate human review proposal. Export the case JSON
+to retain the proposal; it is not an approved correction or a shared review
+database. Only load your own trusted joblib artifact.
+
+To create the artifact without local training:
+
+```bash
+python tools/kaggle_run.py experiments/wafer_ridge_strict_eval.py \
+  --name specagent-wm-ridge-demo-freeze --datasets qingyi/wm811k-wafer-map \
+  --out artifacts/ridge --no-gpu
+```
+
 Run these commands from the repository root after activating the virtual environment:
 
 | Goal | Command |

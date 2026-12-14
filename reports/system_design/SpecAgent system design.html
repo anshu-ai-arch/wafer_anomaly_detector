@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>SpecAgent: system design</title>
+<style>
+@page { size: A4; margin: 12mm 14mm 11mm 14mm; }
+body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 9.4pt; line-height: 1.36; color: #1d1d1f; margin: 0; }
+h1 { font-size: 19pt; margin: 0 0 2px; font-weight: 600; }
+.sub { color: #555; font-size: 10.5pt; margin-bottom: 10px; }
+h2 { font-size: 12.5pt; margin: 9px 0 3px; color: #134a8a; font-weight: 600; border-bottom: 1px solid #d6e2f0; padding-bottom: 2px; }
+p { margin: 4px 0 6px; }
+ul { margin: 3px 0 6px; padding-left: 18px; } li { margin: 2px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 8.7pt; margin: 4px 0 6px; }
+th, td { border: 1px solid #cfd8e3; padding: 3px 5px; vertical-align: top; text-align: left; }
+th { background: #eef3f9; font-weight: 600; }
+.box { background: #f5f8fc; border-left: 3px solid #257de0; padding: 6px 10px; margin: 6px 0; }
+.pb { page-break-before: always; }
+figure { margin: 6px 0 4px; } figcaption { font-size: 9pt; color: #555; text-align: center; }
+svg text { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
+</style></head><body>
+
+<h1>SpecAgent: an AI labeling agent for semiconductor defect images</h1>
+<div class="sub">System design: what we are building and why &nbsp;|&nbsp; Intern project, AI Labeling Agent</div>
+
+<h2>1. The problem</h2>
+<p>Every customer defines defect classes in its own way: a PDF of definitions, annotated pictures, a few example images, accept/reject cases, engineer notes. Today an engineer reads these documents and labels images by hand. A conventional classifier (CNN) cannot read the documents; it needs hundreds of labeled images per class and must be retrained whenever a customer changes a rule.</p>
+<p><b>Goal:</b> an agent that learns a customer's defect definitions the way a new engineer does, labels images with an open-source vision-language model (VLM), and for every image returns the class, a confidence score, a short explanation and a machine-readable JSON record. Quality and explainability matter more than speed.</p>
+
+<h2>2. The core idea</h2>
+<div class="box">A small open-source VLM is good at <b>looking</b> at an image and choosing between options. It is weak at <b>measuring</b> sizes and at strictly following numeric rules. So we do not ask the VLM to do everything. An <b>orchestrator</b> (the agent) coordinates several specialists, and each job goes to the component that does it reliably: the VLM looks, code measures and applies rules, a similarity model remembers past cases, and the orchestrator decides what to do next and when to ask a human.</div>
+<p>This is how a senior engineer works: they do not guess a defect's size by eye; they measure it, check the customer's rule, compare with past cases, and escalate when unsure.</p>
+
+<h2>3. Architecture</h2>
+<figure>
+<svg viewBox="0 0 720 470" width="88%" style="display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#555" stroke-width="1.5"/></marker></defs>
+<style>.n{fill:#fff;stroke:#8a9bb0;stroke-width:1}.t{font-size:12.5px;font-weight:600;fill:#1d1d1f}.s{font-size:10.5px;fill:#555}.l{stroke:#555;stroke-width:1.1;fill:none}</style>
+<!-- inputs -->
+<rect x="10" y="12" width="200" height="124" rx="6" fill="#f3f4f6" stroke="#9aa3ad"/>
+<text class="t" x="20" y="32">Inputs</text>
+<text class="s" x="20" y="52">Defect image(s)</text>
+<text class="s" x="20" y="68">Customer definition PDFs</text>
+<text class="s" x="20" y="84">Annotated + example images</text>
+<text class="s" x="20" y="100">Accept/reject cases</text>
+<text class="s" x="20" y="116">Engineer notes, metadata</text>
+<!-- knowledge -->
+<rect x="10" y="160" width="200" height="88" rx="6" fill="#eaf2fc" stroke="#257de0"/>
+<text class="t" x="20" y="180">Definition learner</text>
+<text class="s" x="20" y="198">Reads documents and writes</text>
+<text class="s" x="20" y="213">Defect Cards: criteria,</text>
+<text class="s" x="20" y="228">look-alikes, numeric rules</text>
+<path class="l" d="M110 136 L110 158" marker-end="url(#a)"/>
+<!-- orchestrator -->
+<rect x="250" y="12" width="230" height="236" rx="8" fill="#fff4ec" stroke="#f47230" stroke-width="1.6"/>
+<text class="t" x="265" y="34" style="font-size:14px">Orchestrator (the agent)</text>
+<text class="s" x="265" y="56">1. Gather first evidence</text>
+<text class="s" x="265" y="74">2. Check agreement + confidence</text>
+<text class="s" x="265" y="92">3. Easy: label and stop</text>
+<text class="s" x="265" y="110">4. Hard: choose the next tool</text>
+<text class="s" x="265" y="128">5. Combine evidence (calibrated)</text>
+<text class="s" x="265" y="146">6. Stop when sure or budget used</text>
+<text class="s" x="265" y="164">7. Unsure or new defect: human</text>
+<rect x="265" y="180" width="200" height="54" rx="5" fill="#fff" stroke="#f47230"/>
+<text class="t" x="275" y="198" style="font-size:11.5px">Case file (per-image state)</text>
+<text class="s" x="275" y="214">Every answer, tool result,</text>
+<text class="s" x="275" y="227">conflict and decision</text>
+<path class="l" d="M210 74 L248 74" marker-end="url(#a)"/>
+<path class="l" d="M210 204 L248 204" marker-end="url(#a)"/>
+<!-- tools -->
+<text class="t" x="520" y="22">Tools the orchestrator calls</text>
+<rect x="520" y="32" width="190" height="40" rx="5" class="n"/><text class="t" x="530" y="49" style="font-size:11.5px">VLM (open source)</text><text class="s" x="530" y="64">Looks, picks option, yes/no</text>
+<rect x="520" y="78" width="190" height="40" rx="5" class="n"/><text class="t" x="530" y="95" style="font-size:11.5px">Similarity search (DINOv2)</text><text class="s" x="530" y="110">Nearest past examples</text>
+<rect x="520" y="124" width="190" height="40" rx="5" class="n"/><text class="t" x="530" y="141" style="font-size:11.5px">Measurement code</text><text class="s" x="530" y="156">Size, aspect ratio, position</text>
+<rect x="520" y="170" width="190" height="40" rx="5" class="n"/><text class="t" x="530" y="187" style="font-size:11.5px">Rule engine</text><text class="s" x="530" y="202">Applies customer numeric rules</text>
+<rect x="520" y="216" width="190" height="40" rx="5" class="n"/><text class="t" x="530" y="233" style="font-size:11.5px">Novelty check</text><text class="s" x="530" y="248">Flags possible new class</text>
+<path class="l" d="M480 52 L518 52" marker-end="url(#a)"/><path class="l" d="M480 98 L518 98" marker-end="url(#a)"/><path class="l" d="M480 144 L518 144" marker-end="url(#a)"/><path class="l" d="M480 190 L518 190" marker-end="url(#a)"/><path class="l" d="M480 236 L518 236" marker-end="url(#a)"/>
+<!-- outputs -->
+<rect x="250" y="290" width="230" height="74" rx="6" fill="#e8f7f2" stroke="#00b894"/>
+<text class="t" x="262" y="310">Output per image (JSON)</text>
+<text class="s" x="262" y="328">Class(es), calibrated confidence,</text>
+<text class="s" x="262" y="343">explanation built from evidence,</text>
+<text class="s" x="262" y="358">auto-accept or needs-review</text>
+<path class="l" d="M365 248 L365 288" marker-end="url(#a)"/>
+<rect x="520" y="290" width="190" height="74" rx="6" fill="#f3f4f6" stroke="#9aa3ad"/>
+<text class="t" x="530" y="310">Engineer review</text>
+<text class="s" x="530" y="328">Sees case file, accepts</text>
+<text class="s" x="530" y="343">or corrects the label</text>
+<path class="l" d="M480 327 L518 327" marker-end="url(#a)"/>
+<!-- memory -->
+<rect x="10" y="400" width="700" height="62" rx="6" fill="#eaf2fc" stroke="#257de0"/>
+<text class="t" x="22" y="420">Memory (three levels)</text>
+<text class="s" x="22" y="438">Case memory: one image, seconds &nbsp;|&nbsp; Batch memory: groups similar images in a lot, spots tool drift</text>
+<text class="s" x="22" y="453">Long-term memory: corrections, hard past cases, per-customer cards, versioned with rollback</text>
+<path class="l" d="M615 364 L615 398" marker-end="url(#a)"/>
+<text class="s" x="622" y="386">corrections</text>
+<path class="l" d="M110 398 L110 250" marker-end="url(#a)"/>
+<text class="s" x="116" y="330">improves cards</text>
+<text class="s" x="116" y="344">and examples</text>
+<path class="l" d="M300 398 L300 366" marker-end="url(#a)"/>
+<text class="s" x="306" y="386">past cases</text>
+</svg>
+<figcaption>Figure 1. SpecAgent architecture. The orchestrator owns the decision; the VLM is one of its tools.</figcaption>
+</figure>
+
+<h2>4. The components</h2>
+<table>
+<tr><th style="width:22%">Component</th><th style="width:42%">What it does</th><th>Why it is there</th></tr>
+<tr><td><b>Definition learner</b></td><td>Reads definition PDFs, annotated images and example sets; the VLM writes structured <i>Defect Cards</i> (criteria, look-alike rules, numeric thresholds). An engineer can review and edit them.</td><td>Turns free-form customer documents into something the agent can check point by point. Changing a customer means changing cards, not retraining.</td></tr>
+<tr><td><b>Orchestrator</b></td><td>A state machine that decides, per image, which steps to run, when to stop, and when to escalate. Thresholds are set on held-out data, not by hand.</td><td>Easy images are done in one step; effort goes only to hard ones. Every decision is logged and testable.</td></tr>
+<tr><td><b>VLM</b> (Qwen3.5-4B, Apache-2.0)</td><td>Chooses among a short list of classes using the cards and example images; answers narrow yes/no questions about criteria. Confidence is read from its answer probabilities.</td><td>Brings visual understanding and the ability to use written definitions, with no training data needed.</td></tr>
+<tr><td><b>Similarity search</b> (DINOv2)</td><td>Finds the most similar labeled images; gives an independent second opinion and picks examples to show the VLM.</td><td>A second, different kind of model catches the VLM's mistakes; disagreement is a strong warning sign.</td></tr>
+<tr><td><b>Measurement + rule engine</b></td><td>Code measures the defect (area, length-to-width ratio, location on wafer) and applies the customer's numeric rules exactly.</td><td>Customer rules like "scratch if length:width &gt; 5:1" are applied precisely; changing a rule changes one number.</td></tr>
+<tr><td><b>Calibration layer</b></td><td>Converts raw scores into honest probabilities and confidence sets (e.g. "Loc or Edge-Loc, 90% guaranteed").</td><td>The orchestrator's decisions and the review queue are only as good as the confidence they use.</td></tr>
+<tr><td><b>Novelty check</b></td><td>Flags images far from all known examples where no class fits well.</td><td>New defect types appear in fabs; forcing them into an old class hides them.</td></tr>
+<tr><td><b>Memory</b></td><td>Case file per image; batch grouping per lot; long-term store of corrections and cards with versions.</td><td>Gives the agent context, consistency across a lot, and a way to improve over time.</td></tr>
+</table>
+
+<h2>5. How one image moves through the system</h2>
+<p><b>Easy case.</b> A large blob. The VLM says "Large irregular defect" with high confidence and the most similar past images agree. The orchestrator labels it and stops: one step, about a second.</p>
+<p><b>Hard case.</b> A thin elongated mark. The VLM leans "Particle" with low confidence; similarity search says "Scratch". The orchestrator sees the conflict and calls tools: the measurement code finds a length:width ratio of 8:1, the rule engine applies the customer rule (&gt; 5:1 means Scratch), and the VLM is asked one narrow question ("is this a thin line?"). The evidence now agrees, so the label is Scratch, and the explanation lists exactly that evidence. If the evidence still conflicted, the image would go to an engineer with the case file attached.</p>
+
+<h2>6. Why this architecture is better</h2>
+<table>
+<tr><th style="width:24%">Alternative</th><th>Its weakness</th><th>How SpecAgent addresses it</th></tr>
+<tr><td>Classic CNN classifier</td><td>Cannot read definitions; needs many labels per class; retraining for every rule change; no explanation.</td><td>Learns from documents and a few examples; rule change = edit a card or a number; every label comes with evidence.</td></tr>
+<tr><td>VLM alone, one prompt</td><td>Guesses measurements by eye; over-confident; same effort on every image; explanation may not match the real reason.</td><td>Code measures and applies rules; calibrated confidence; extra work only where needed; explanation is the logged evidence, not a story written afterwards.</td></tr>
+<tr><td>Free-form LLM agent that calls tools itself</td><td>Small open models choose tools unreliably without special training; behaviour hard to test or reproduce.</td><td>The orchestrator is code with measured policies: predictable, auditable, and each step is kept only if it measurably helps.</td></tr>
+</table>
+<p>In short, the design is: <b>explainable</b> (each label carries its evidence), <b>adaptable</b> (customer = cards + rules, no retraining), <b>honest</b> (it says "not sure" and routes to a human instead of guessing), <b>efficient</b> (cheap path for easy images), and <b>improving</b> (learns from engineer corrections under safeguards).</p>
+
+<h2>7. Learning from engineer corrections</h2>
+<p>When an engineer corrects a label, the system improves in three safe steps:</p>
+<ul>
+<li><b>Memory first.</b> The corrected image becomes a new reference example immediately.</li>
+<li><b>Card edits when a pattern repeats.</b> When three or more corrections share the same confusion (e.g. Scratch labeled as Particle), the agent proposes one specific edit to the Defect Card, such as a new look-alike rule.</li>
+<li><b>Gate before going live.</b> An edit is applied only if it improves accuracy on a fixed held-out set without hurting any class, and after the engineer approves the change. Every version is saved and can be rolled back.</li>
+</ul>
+<p>The engineer's review queue is ordered so that their time goes where it helps most: first images where the VLM and similarity search disagree, then low-confidence images.</p>
+
+<h2>8. Data safety and deployment</h2>
+<ul>
+<li>Only open-source models (Apache-2.0); no image leaves the company network. The system runs fully offline on a single GPU.</li>
+<li>Development uses only public datasets (SEM defect images, WM-811K and MixedWM38 wafer maps). Company data is never uploaded to external services.</li>
+<li>For a pilot on real data we provide an <b>offline run kit</b>: the company runs it internally and only aggregate metrics leave the site.</li>
+</ul>
+
+<h2>9. Build plan and timeline</h2>
+<table>
+<tr><th style="width:5%">#</th><th style="width:40%">Work package</th><th>What it delivers</th><th style="width:13%">Time</th></tr>
+<tr><td>1</td><td>Calibration layer</td><td>Honest confidence, "none of these" option, confidence sets</td><td>3 days</td></tr>
+<tr><td>2</td><td>Measurement code + rule engine</td><td>Size/shape/position measurement, numeric customer rules</td><td>3 days</td></tr>
+<tr><td>3</td><td>Orchestrator + case file</td><td>Decision loop, budgets, stopping, logging, evidence-based explanation</td><td>5 days</td></tr>
+<tr><td>4</td><td>Definition tests</td><td>Proof that labels follow the definitions (hidden class names, swapped and changed rules)</td><td>3 days</td></tr>
+<tr><td>5</td><td>Wafer-map rendering + ordered rules</td><td>Clearer wafer pictures for the VLM</td><td>3 days</td></tr>
+<tr><td>6</td><td>Novelty check + batch memory</td><td>"Possible new defect" flag; lot grouping</td><td>3 days</td></tr>
+<tr><td>7</td><td>Refine mode (corrections)</td><td>Correction memory, gated card edits, versioning</td><td>5 days</td></tr>
+<tr><td>8</td><td>Engineer review view + offline kit</td><td>Case-file viewer with accept/correct; package for internal pilot</td><td>4 days</td></tr>
+<tr><td>9</td><td>Evaluation and final report</td><td>Each component measured on its own and in the full system</td><td>4 days</td></tr>
+</table>
+<p><b>Total: about 6–7 weeks</b> of full-time work (33 working days), including GPU runs on free cloud GPUs with public data only.</p>
+
+<h2>10. How we will judge it</h2>
+<p>Each component stays in the system only if it measurably helps. For every step we will measure: accuracy and macro-F1 against a vision-only baseline, how well confidence matches reality, how many images can be auto-accepted at a target accuracy (e.g. 95%), how many go to an engineer, time per image, and whether explanations are faithful (checked automatically and by a small human audit). Components that do not help are removed and reported.</p>
+
+</body></html>

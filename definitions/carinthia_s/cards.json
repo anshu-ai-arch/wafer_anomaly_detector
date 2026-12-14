@@ -1,0 +1,88 @@
+{
+ "dataset": "carinthia_s",
+ "version": 1,
+ "source": "The dataset gives only class numbers. Names and definitions were written by hand from the example figure in the dataset's public description page and the per-class defect sizes measured in Phase 1, before any model output was seen. Stand-in for a customer definition document. Classes 2 and 5 (8 and 4 images) are documented but not scored.",
+ "image_legend": "Scanning electron microscope (SEM) image of a wafer surface, grey scale. The inspection tool centres the image on the reported defect position.",
+ "label_names": {
+  "1": "Scratch",
+  "3": "Particle",
+  "4": "Large irregular defect",
+  "6": "No visible defect"
+ },
+ "cards": [
+  {
+   "class": "Scratch",
+   "summary": "One or more long, narrow line or streak marks on the surface, often faint.",
+   "criteria": [
+    "A line or streak that is many times longer than it is wide",
+    "It usually runs across a large part of the image, straight or slightly curved",
+    "There may be several lines, or small debris along the line"
+   ],
+   "not_this_class": [
+    "If the only feature is one compact spot or lump, it is Particle or Large irregular defect",
+    "If the surface is completely uniform, it is No visible defect"
+   ]
+  },
+  {
+   "class": "Particle",
+   "summary": "One small, compact, roughly round lump sitting on the surface, usually near the image centre.",
+   "criteria": [
+    "A single compact object with a clear outline, often with a bright and a dark side like a small bump",
+    "It is small: typically about 1 to 3 percent of the image area",
+    "The surrounding surface is smooth"
+   ],
+   "not_this_class": [
+    "If the defect is clearly bigger (about 5 percent of the image area or more), irregular, or looks like a crater or a rough clump, it is Large irregular defect",
+    "If it is a long thin line, it is Scratch"
+   ]
+  },
+  {
+   "class": "Large irregular defect",
+   "summary": "A larger defect with an irregular outline: a crater-like depression, a big blob or a rough clump of material.",
+   "criteria": [
+    "The defect covers a clearly visible area, typically about 5 to 10 percent of the image or more",
+    "Its outline is irregular rather than a neat small dot, or it looks sunken with shading inside, or it is a rough cluster of fragments"
+   ],
+   "not_this_class": [
+    "If it is one small neat compact lump, it is Particle",
+    "If it is long and narrow, it is Scratch"
+   ]
+  },
+  {
+   "class": "No visible defect",
+   "summary": "The image shows only the plain wafer surface; nothing stands out.",
+   "criteria": [
+    "Uniform grey texture across the whole image",
+    "No lump, spot, crater or line can be seen"
+   ],
+   "not_this_class": [
+    "A very faint line across the image is a Scratch",
+    "Any distinct spot, even a small one, is a Particle"
+   ]
+  }
+ ],
+ "document_text": {
+  "Scratch": "Scratches are mechanical damage from handling or polishing. On the SEM image they show up as a long narrow line or streak, sometimes several of them, and they can be quite faint. The mark is many times longer than it is wide and normally crosses a large part of the picture. Small debris may sit along the line. Do not confuse with a single lump (particle) or with a clean surface.",
+  "Particle": "A particle is a small piece of foreign material lying on the wafer. It appears as one compact, roughly round lump near the centre of the picture, with a bright side and a dark side like a small bump. It is small, around 1 to 3 percent of the picture area, and the surface around it is smooth. Anything clearly bigger, irregular or crater-like is not a particle; report it as a large irregular defect.",
+  "Large irregular defect": "Large irregular defects are bigger damaged areas: a crater-like depression, a big blob or a rough clump of fragments. They cover a clearly visible area, around 5 to 10 percent of the picture or more, and the outline is irregular, often with shading inside. A small neat dot is a particle instead, and a long narrow mark is a scratch.",
+  "No visible defect": "Sometimes the review tool is slightly misaligned and the picture shows only plain wafer surface next to the real defect. Use this class when the grey texture is uniform over the whole picture and no lump, spot, crater or line can be seen. A very faint line still counts as a scratch and any distinct spot counts as a particle."
+ },
+ "reject_examples": {
+  "Scratch": [
+   "Particle",
+   "There is one compact lump and no long line."
+  ],
+  "Particle": [
+   "Large irregular defect",
+   "The defect is much bigger than a particle and has an irregular outline."
+  ],
+  "Large irregular defect": [
+   "Particle",
+   "The defect is one small neat lump, too small and regular for this class."
+  ],
+  "No visible defect": [
+   "Scratch",
+   "A faint long line crosses the picture, so a defect is visible."
+  ]
+ }
+}

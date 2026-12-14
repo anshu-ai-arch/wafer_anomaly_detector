@@ -1,0 +1,9 @@
+.kaggle_build/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+data/
+*.npz
+results/
+.pytest_cache/

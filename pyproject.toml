@@ -1,0 +1,9 @@
+[project]
+name = "specagent"
+version = "0.1.0"
+description = "Defect-image labeling agent that learns from customer defect definitions (open-source VLM PoC)"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "pandas", "scikit-learn", "pillow", "torch", "transformers"]
+
+[tool.setuptools.packages.find]
+include = ["specagent*"]

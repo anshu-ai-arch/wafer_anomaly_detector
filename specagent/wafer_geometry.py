@@ -194,3 +194,25 @@ class WaferCandidate:
             return {"outcome": "unavailable", "threshold": self.loc_verifier_threshold}
         return {"outcome": "confirmed" if score >= self.loc_verifier_threshold else "review",
                 "score": score, "threshold": self.loc_verifier_threshold}
+
+
+class SavedScoreWaferCandidate(WaferCandidate):
+    """Use a frozen score manifest through the normal orchestrator path.
+
+    This adapter is intentionally model-free: the manifest must be produced by
+    a separately evaluated checkpoint and contains one full class distribution
+    per filename. It makes CLI replay and deployment wiring explicit without
+    silently retraining or inventing a model artifact.
+    """
+
+    def __init__(self, scores, threshold, **kwargs):
+        if not isinstance(scores, Mapping) or not scores:
+            raise ValueError("saved wafer scores must be a nonempty mapping")
+        self.saved_scores = {str(name): dict(values) for name, values in scores.items()}
+        super().__init__(None, threshold, **kwargs)
+
+    def geometry_scores(self, wafer_map, filename):
+        try:
+            return self.saved_scores[str(filename)]
+        except KeyError as exc:
+            raise ValueError(f"no saved wafer scores for {filename}") from exc

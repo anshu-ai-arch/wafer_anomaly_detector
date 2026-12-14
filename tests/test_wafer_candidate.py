@@ -1,7 +1,7 @@
 import numpy as np
 
 from specagent.orchestrator import Orchestrator
-from specagent.wafer_geometry import WaferCandidate
+from specagent.wafer_geometry import SavedScoreWaferCandidate, WaferCandidate
 
 
 class GeometryModel:
@@ -99,3 +99,17 @@ def test_loc_verifier_only_recovers_eligible_loc_and_fails_closed():
     disabled = SavedLoc(None, {"Loc": None}, loc_verifier=verify, loc_verifier_threshold=.95)
     assert disabled.label(wafer["map"], None, "disabled")["needs_review"]
     assert calls == ["valid", "invalid"]
+
+
+def test_saved_score_candidate_uses_normal_orchestrator_path():
+    candidate = SavedScoreWaferCandidate(
+        {"wafer": {"Loc": .9, "Scratch": .1}}, {"Loc": .8, "Scratch": .8}
+    )
+    agent = Orchestrator(None, [{"class": "Loc"}, {"class": "Scratch"}],
+                         wafer_candidate=candidate)
+    case = agent.label(None, "wafer", measurement_input={
+        "kind": "wafer_map", "map": [[1, 1], [2, 1]],
+    })["case_file"]
+    assert case["predicted_classes"] == ["Loc"]
+    assert case["route"] == "accepted_by_pipeline"
+    assert case["tools"][0] == {"tool": "wafer_classifier", "outcome": "completed"}

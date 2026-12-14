@@ -46,6 +46,17 @@ definition pack + reference examples
 
 For image batches, `specagent.pipeline` runs the labeler and orchestrator. For wafer maps, the `Orchestrator` API accepts a `WaferCandidate` and records geometry scores and review decisions. SEM batches should use `--input-kind sem`; images without approved measurement evidence then route to review.
 
+The standard CLI can replay a separately evaluated frozen wafer candidate through the same orchestrator. Supply a JSON score manifest and calibrated thresholds together:
+
+```bash
+python -m specagent.pipeline --images wafer_images/ \
+  --pack definitions/wm811k/cards.json --measurement-inputs wafer_evidence.json \
+  --wafer-scores frozen_scores.json --wafer-thresholds thresholds.json \
+  --out wafer_labels.jsonl --case-log wafer_cases.jsonl
+```
+
+`frozen_scores.json` maps each filename to a full class-probability object. The CLI validates the score distribution, preserves the candidate label, and applies review routing through `Orchestrator`; it never retrains or silently creates a checkpoint.
+
 ## Installation
 
 ```bash

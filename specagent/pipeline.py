@@ -27,6 +27,10 @@ def main(argv=None):
     ap.add_argument("--input-kind", choices=["sem", "unspecified"], default="unspecified",
                     help="mark a batch as SEM, sending images without approved evidence to review")
     ap.add_argument("--measurement-inputs", type=pathlib.Path, help="JSON evidence manifest keyed by image filename")
+    ap.add_argument("--wafer-scores", type=pathlib.Path,
+                    help="JSON filename-to-class-score manifest for the frozen wafer candidate path")
+    ap.add_argument("--wafer-thresholds", type=pathlib.Path,
+                    help="JSON class-to-acceptance-threshold mapping for --wafer-scores")
     ap.add_argument("--examples"); ap.add_argument("--metadata"); ap.add_argument("--notes")
     ap.add_argument("--model", default="Qwen/Qwen3.5-4B"); ap.add_argument("--shortlist", type=int, default=0)
     ap.add_argument("--widen-shortlist", action="store_true", help="retry a narrow low-confidence shortlist once")
@@ -56,6 +60,18 @@ def main(argv=None):
     pack = json.loads(pathlib.Path(a.pack).read_text())
     classes = [c["class"] for c in pack["cards"]]
     from .orchestrator import Orchestrator
+    wafer_candidate = None
+    if bool(a.wafer_scores) != bool(a.wafer_thresholds):
+        ap.error("--wafer-scores and --wafer-thresholds must be supplied together")
+    if a.wafer_scores:
+        from .wafer_geometry import SavedScoreWaferCandidate
+        try:
+            saved_scores = json.loads(a.wafer_scores.read_text())
+            thresholds = json.loads(a.wafer_thresholds.read_text())
+        except (OSError, json.JSONDecodeError) as exc:
+            ap.error(f"could not read wafer candidate artifacts: {exc}")
+        wafer_candidate = SavedScoreWaferCandidate(saved_scores, thresholds,
+                                                   local_clusters=False)
     measurements = json.loads(a.measurement_inputs.read_text()) if a.measurement_inputs else {}
     if not isinstance(measurements, dict):
         ap.error("--measurement-inputs must contain a filename-to-evidence mapping")
@@ -79,7 +95,8 @@ def main(argv=None):
     lab = agent.Labeler(VLM(a.model, a.device), pack, a.system, refs, emb, a.shortlist, a.label_mode,
                         a.review_threshold, a.temperature, a.notes, not a.no_explain)
     orchestrator = Orchestrator(lab, pack["cards"], widen_shortlist=a.widen_shortlist,
-                                novelty_threshold=a.novelty_threshold)
+                                novelty_threshold=a.novelty_threshold,
+                                wafer_candidate=wafer_candidate)
     files = sorted(p for p in pathlib.Path(a.images).iterdir() if p.suffix.lower() in EXT)
     case_context = a.case_log.open("w") if a.case_log else nullcontext()
     with open(a.out, "w") as f, case_context as case_log:

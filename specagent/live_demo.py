@@ -55,6 +55,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--artifacts", default="artifacts/ridge")
     ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--examples", default="artifacts/demo/demo_examples.json")
     args = ap.parse_args()
     candidate = load_candidate(args.artifacts)
     cards = [{"class": c} for c in candidate.model.classes_]
@@ -62,6 +63,11 @@ def main():
     html = Path(__file__).with_name("demo.html").read_bytes()
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
+            if self.path == "/examples":
+                path = Path(args.examples)
+                payload = path.read_bytes() if path.exists() else b'[]'
+                self.send_response(200); self.send_header("Content-Type", "application/json")
+                self.end_headers(); self.wfile.write(payload); return
             if self.path != "/":
                 self.send_error(404); return
             self.send_response(200); self.send_header("Content-Type","text/html; charset=utf-8")

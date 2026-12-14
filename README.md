@@ -89,6 +89,26 @@ review decision and a separate human review proposal. Export the case JSON
 to retain the proposal; it is not an approved correction or a shared review
 database. Only load your own trusted joblib artifact.
 
+Three curated historical WM-811K examples are available after exporting them
+with the CPU-only command below. This downloads only three small bin maps,
+not the complete dataset. They are illustrative examples, not new validation.
+
+```bash
+python tools/kaggle_run.py experiments/wafer_demo_examples.py \
+  --name specagent-wm-demo-examples --datasets qingyi/wm811k-wafer-map \
+  --kernels anshutiwari70/specagent-wm-ridge-demo-freeze \
+  --out artifacts/demo --no-gpu
+```
+
+The UI offers Clear defect (row 14046, Edge-Ring, accepted), Scratch (row 599,
+accepted), and Ambiguous Loc (row 643058, predicted none at 23.7%, review).
+All three local predictions matched their frozen Kaggle scores and routes.
+For a call, run Clear defect first, Scratch second to explain ridge evidence,
+and Loc last to demonstrate review and a separate correction proposal. Export
+the Loc case JSON to show that the original prediction remains intact.
+The two 100% tree scores on the clear examples are model scores, not certainty
+guarantees. The review proposal requires independent approval outside this UI.
+
 To create the artifact without local training:
 
 ```bash

@@ -1,0 +1,16 @@
+budget,ranking,expected_errors_in_queue,tie_min,tie_max,expected_errors_outside
+50,random,4.86,0,50,152.14
+50,confidence,20.60,20,21,136.40
+50,margin,21.00,21,21,136.00
+100,random,9.73,0,100,147.27
+100,confidence,44.50,44,45,112.50
+100,margin,50.29,50,51,106.71
+200,random,19.45,0,157,137.55
+200,confidence,78.00,78,78,79.00
+200,margin,83.00,83,83,74.00
+400,random,38.91,0,157,118.09
+400,confidence,119.60,119,120,37.40
+400,margin,118.75,118,119,38.25
+676,random,65.76,0,157,91.24
+676,confidence,148.00,148,148,9.00
+676,margin,151.00,151,151,6.00

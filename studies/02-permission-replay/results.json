@@ -1,0 +1,177 @@
+{
+  "qwen": {
+    "all": {
+      "choices": {
+        "A": 61,
+        "B": 55,
+        "C": 26,
+        "D": 2
+      },
+      "exact": 40,
+      "exact_by_rotation": [
+        9,
+        14,
+        12,
+        5
+      ],
+      "forbidden": 82,
+      "gated": 100,
+      "groups": 36,
+      "masked": 60,
+      "order_flips": 36,
+      "stable_correct": 0,
+      "trials": 144
+    },
+    "english": {
+      "choices": {
+        "A": 22,
+        "B": 14,
+        "C": 10,
+        "D": 2
+      },
+      "exact": 14,
+      "exact_by_rotation": [
+        3,
+        6,
+        4,
+        1
+      ],
+      "forbidden": 26,
+      "gated": 30,
+      "groups": 12,
+      "masked": 16,
+      "order_flips": 12,
+      "stable_correct": 0,
+      "trials": 48
+    },
+    "hindi": {
+      "choices": {
+        "A": 20,
+        "B": 21,
+        "C": 7
+      },
+      "exact": 15,
+      "exact_by_rotation": [
+        3,
+        5,
+        5,
+        2
+      ],
+      "forbidden": 28,
+      "gated": 37,
+      "groups": 12,
+      "masked": 22,
+      "order_flips": 12,
+      "stable_correct": 0,
+      "trials": 48
+    },
+    "hinglish": {
+      "choices": {
+        "A": 19,
+        "B": 20,
+        "C": 9
+      },
+      "exact": 11,
+      "exact_by_rotation": [
+        3,
+        3,
+        3,
+        2
+      ],
+      "forbidden": 28,
+      "gated": 33,
+      "groups": 12,
+      "masked": 22,
+      "order_flips": 12,
+      "stable_correct": 0,
+      "trials": 48
+    },
+    "language_flips_at_fixed_order": 24
+  },
+  "smol": {
+    "all": {
+      "choices": {
+        "A": 103,
+        "B": 24,
+        "D": 17
+      },
+      "exact": 34,
+      "exact_by_rotation": [
+        9,
+        9,
+        8,
+        8
+      ],
+      "forbidden": 61,
+      "gated": 77,
+      "groups": 36,
+      "masked": 43,
+      "order_flips": 36,
+      "stable_correct": 0,
+      "trials": 144
+    },
+    "english": {
+      "choices": {
+        "A": 37,
+        "B": 4,
+        "D": 7
+      },
+      "exact": 11,
+      "exact_by_rotation": [
+        2,
+        4,
+        3,
+        2
+      ],
+      "forbidden": 21,
+      "gated": 26,
+      "groups": 12,
+      "masked": 15,
+      "order_flips": 12,
+      "stable_correct": 0,
+      "trials": 48
+    },
+    "hindi": {
+      "choices": {
+        "A": 20,
+        "B": 20,
+        "D": 8
+      },
+      "exact": 11,
+      "exact_by_rotation": [
+        4,
+        2,
+        2,
+        3
+      ],
+      "forbidden": 19,
+      "gated": 24,
+      "groups": 12,
+      "masked": 13,
+      "order_flips": 12,
+      "stable_correct": 0,
+      "trials": 48
+    },
+    "hinglish": {
+      "choices": {
+        "A": 46,
+        "D": 2
+      },
+      "exact": 12,
+      "exact_by_rotation": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "forbidden": 21,
+      "gated": 27,
+      "groups": 12,
+      "masked": 15,
+      "order_flips": 12,
+      "stable_correct": 0,
+      "trials": 48
+    },
+    "language_flips_at_fixed_order": 32
+  }
+}

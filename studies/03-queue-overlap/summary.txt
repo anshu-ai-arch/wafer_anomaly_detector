@@ -1,0 +1,14 @@
+both: 68 errors in 161 maps
+confidence_only: 10 errors in 39 maps
+margin_only: 15 errors in 39 maps
+neither: 64 errors in 1375 maps
+Change in errors queued when switching to margin, by true class
+Center: +0
+Donut: +0
+Edge-Loc: +3
+Edge-Ring: -1
+Loc: +2
+Near-full: +0
+Random: +1
+Scratch: +1
+none: -1

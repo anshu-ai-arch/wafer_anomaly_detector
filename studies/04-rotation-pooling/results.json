@@ -1,0 +1,38 @@
+{
+  "qwen": {
+    "groups": 36,
+    "exact_by_shift": [
+      9,
+      14,
+      12,
+      5
+    ],
+    "exact_logit_pool": 10,
+    "exact_probability_pool": 10,
+    "forbidden_by_shift": [
+      18,
+      18,
+      20,
+      26
+    ],
+    "forbidden_logit_pool": 19
+  },
+  "smol": {
+    "groups": 36,
+    "exact_by_shift": [
+      9,
+      9,
+      8,
+      8
+    ],
+    "exact_logit_pool": 9,
+    "exact_probability_pool": 9,
+    "forbidden_by_shift": [
+      6,
+      16,
+      19,
+      20
+    ],
+    "forbidden_logit_pool": 18
+  }
+}

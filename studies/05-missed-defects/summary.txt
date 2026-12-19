@@ -1,0 +1,8 @@
+confidence outside errors 79 missed defects 11
+margin outside errors 74 missed defects 14
+miss weight | confidence | margin
+1 | 79 | 74
+2 | 90 | 88
+8/3 | 292/3 | 292/3
+3 | 101 | 102
+5 | 123 | 130

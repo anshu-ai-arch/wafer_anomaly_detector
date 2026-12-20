@@ -1,0 +1,4 @@
+qwen neither vs both {'unchanged': 27, 'changed_but_not_both_correct': 9, 'both_correct': 0, 'individual_correct': 14}
+qwen first vs second {'unchanged': 28, 'changed_but_not_both_correct': 6, 'both_correct': 2, 'individual_correct': 26}
+smol neither vs both {'unchanged': 29, 'changed_but_not_both_correct': 7, 'both_correct': 0, 'individual_correct': 15}
+smol first vs second {'unchanged': 35, 'changed_but_not_both_correct': 1, 'both_correct': 0, 'individual_correct': 19}

@@ -1,0 +1,2 @@
+global missed defects outside 14 all errors outside 74 to 74 mean 74
+quota missed defects outside 6 all errors outside 71 to 75 mean 659/9
